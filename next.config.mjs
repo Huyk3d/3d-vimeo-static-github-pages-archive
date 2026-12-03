@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
-const isProduction = process.env.NODE_ENV === "production";
-const basePath = isProduction ? "/3d-vimeo-static-github-pages-archive" : "";
+const basePath = "";
 
 const nextConfig = {
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
