@@ -25,6 +25,15 @@ export type YearEra = {
 const imageBasePath = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/projects`;
 
 const projects = {
+  metahuman: { legacyEraSlug: "vdas-02", projectSlug: "metahuman-sandiego-padres", title: "MetaHuman_Sandiego Padres", thumbnail: `${imageBasePath}/2026/Meta Human/C조_권혁의_메타휴먼_1.png`, cardSize: "large", aspectClassName: "aspect-[4/5]" },
+  first3d: { legacyEraSlug: "when-student-01", projectSlug: "first-3d", title: "나의 첫 3D", thumbnail: `${imageBasePath}/Student/첫 쓸디/1.jpg`, cardSize: "large", aspectClassName: "aspect-square" },
+  blender: { legacyEraSlug: "when-student-01", projectSlug: "blender", title: "Blender Training", thumbnail: `${imageBasePath}/Student/Blender/LP_02.png`, cardSize: "small" },
+  museum: { legacyEraSlug: "when-student-01", projectSlug: "museum", title: "Gallery", thumbnail: `${imageBasePath}/Student/전시/24. 전시장_6.png`, cardSize: "small" },
+  bar: { legacyEraSlug: "when-student-01", projectSlug: "isometric-bar", title: "Isometric Bar", thumbnail: `${imageBasePath}/2025/아이소메트릭_바/01.png`, cardSize: "small" },
+  factory: { legacyEraSlug: "when-student-01", projectSlug: "toy-factory", title: "Isometric Toy Factory", thumbnail: `${imageBasePath}/2025/아이소메트릭_장난감/1_0001.png`, cardSize: "small" },
+  sfc: { legacyEraSlug: "vdas-02", projectSlug: "sfc", title: "SFC", thumbnail: `${imageBasePath}/2026/sfc/3.png`, cardSize: "large", aspectClassName: "aspect-square" },
+  ace98: { legacyEraSlug: "vdas-02", projectSlug: "ace98", title: "ACE98", thumbnail: `${imageBasePath}/2026/Ace 98/Keyboard_ACE98.mp4_20260402_195941.089.png`, cardSize: "large", aspectClassName: "aspect-[514/784]" },
+  baseball: { legacyEraSlug: "vdas-02", projectSlug: "baseball", title: "Baseball", thumbnail: `${imageBasePath}/2026/Basball/1.png`, cardSize: "large", aspectClassName: "aspect-[27/40]" },
   student02: { legacyEraSlug: "when-student-01", projectSlug: "student-02", title: "THE NATURE", thumbnail: `${imageBasePath}/Student/The nature.png`, cardSize: "small" },
   student03: { legacyEraSlug: "when-student-01", projectSlug: "student-03", title: "HELLO!", thumbnail: `${imageBasePath}/Student/3-1 HELLO/HELLO THUM.png`, cardSize: "small", titleClassName: "text-black" },
   student04: { legacyEraSlug: "when-student-01", projectSlug: "student-04", title: "The Legend of Zelda Movie Opening", thumbnail: `${imageBasePath}/Student/3-2_젤다/Zelda Thum.png`, cardSize: "large" },
@@ -66,7 +75,7 @@ export const yearEras: readonly YearEra[] = [
     title: "2023",
     description: ["대학교 2학년이였습니다. 3D와 그래픽과", "디자인등의 요소를 거의 처음 접했고", "여름방학때 블렌더를 처음으로 독학하였습니다."],
     descriptionUsesLineBreaks: true,
-    items: [card("student06"), stack("student05", "student02"), stack("student07", "student11")],
+    items: [card("student06"), card("first3d"), stack("student05", "student02"), stack("blender", "museum"), stack("student07", "student11")],
   },
   {
     slug: "2024",
@@ -78,14 +87,14 @@ export const yearEras: readonly YearEra[] = [
     slug: "2025",
     title: "2025",
     description: ["대학교 4학년으로 졸업 작품을 제작한 연도입니다. 졸업 작품을 마치고 개인작과 더불어 VDAS 학원을 처음으로 다녔으며 Foundation 85-3th 과정을 밟았습니다."],
-    items: [card("student01"), stack("student16", "vdas0105"), card("vdas0103"), card("vdas0104"), card("student09")],
+    items: [card("student01"), stack("student16", "vdas0105"), stack("bar", "factory"), card("vdas0103"), card("vdas0104"), card("student09")],
   },
   {
     slug: "2026",
     title: "2026",
     description: ["취준생 시절 연도입니다. 일부 개인작을 진행했으며", "VDAS Intensive19th와 VDAS Motion Designer 86th", "과정을 밟았습니다."],
     descriptionUsesLineBreaks: true,
-    items: [card("vdas0101"), stack("vdas0102", "vdas0207"), card("vdas0201"), card("vdas0202"), card("vdas0203"), card("vdas0204"), stack("vdas0205", "vdas0206")],
+    items: [card("sfc"), card("vdas0101"), card("ace98"), stack("vdas0102", "vdas0207"), card("baseball"), card("vdas0201"), card("vdas0202"), card("vdas0203"), card("vdas0204"), stack("vdas0205", "vdas0206"), card("metahuman")],
   },
 ];
 

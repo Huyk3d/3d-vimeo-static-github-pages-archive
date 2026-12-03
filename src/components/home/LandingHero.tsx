@@ -8,55 +8,6 @@ import { D2CodingFontSource } from "@/components/layout/Header";
 
 type LandingPhase = "blank" | "greeting" | "introduction" | "eras";
 
-type VimeoPlayerEvent = "play" | "pause" | "playing" | "bufferstart" | "bufferend" | "error";
-
-type VimeoPlayerInstance = {
-  ready: () => Promise<void>;
-  play: () => Promise<void>;
-  pause: () => Promise<void>;
-  on: (eventName: VimeoPlayerEvent, callback: () => void) => void;
-  destroy: () => Promise<void>;
-};
-
-type VimeoPlayerApi = {
-  Player: new (element: HTMLIFrameElement) => VimeoPlayerInstance;
-};
-
-declare global {
-  interface Window {
-    Vimeo?: VimeoPlayerApi;
-  }
-}
-
-let vimeoPlayerApiPromise: Promise<VimeoPlayerApi> | null = null;
-
-function loadVimeoPlayerApi() {
-  if (window.Vimeo) return Promise.resolve(window.Vimeo);
-  if (vimeoPlayerApiPromise) return vimeoPlayerApiPromise;
-
-  vimeoPlayerApiPromise = new Promise<VimeoPlayerApi>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://player.vimeo.com/api/player.js";
-    script.async = true;
-    script.onload = () => {
-      if (window.Vimeo) {
-        resolve(window.Vimeo);
-        return;
-      }
-
-      vimeoPlayerApiPromise = null;
-      reject(new Error("Vimeo Player API failed to load."));
-    };
-    script.onerror = () => {
-      vimeoPlayerApiPromise = null;
-      reject(new Error("Vimeo Player API could not be loaded."));
-    };
-    document.head.appendChild(script);
-  });
-
-  return vimeoPlayerApiPromise;
-}
-
 const landingEraLabels: Record<string, string> = {
   "2023": "2023",
   "2024": "2024",
@@ -83,10 +34,10 @@ const landingYearDescriptionOverrides: Record<string, readonly string[]> = {
 };
 const landingYearDescriptions = new Map(yearEras.map(({ slug, description }) => [slug, landingYearDescriptionOverrides[slug] ?? description]));
 const landingExhibitMotion = {
-  entryViewportInset: 0.01,
-  forwardExitContentCenter: 0.35,
-  backwardExitContentCenter: 0.65,
-  enterDurationMs: 875,
+  entryViewportInset: 0.15,
+  forwardExitContentCenter: 0.2,
+  backwardExitContentCenter: 0.8,
+  enterDurationMs: 1000,
   exitDurationMs: 350,
   rightColumnDelayMs: 100,
   maxTranslateY: 16,
@@ -99,6 +50,7 @@ const landingReelTransition = {
 const landingEndingTransition = {
   compensationRangeViewportWidths: 1,
   yearCompensationRatio: 0.3,
+  contentEntryOffsetViewportWidths: 0.55,
 } as const;
 const landingScrollInertia = {
   mouseWheelInputGain: 1,
@@ -133,14 +85,9 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
   const [isReelPlaying, setIsReelPlaying] = useState(false);
   const [isReelFrameVisible, setIsReelFrameVisible] = useState(false);
   const introTimers = useRef<number[]>([]);
-  const reelIframeRef = useRef<HTMLIFrameElement>(null);
-  const reelPlayerRef = useRef<VimeoPlayerInstance | null>(null);
-  const isPlayerReadyRef = useRef(false);
+  const reelVideoRef = useRef<HTMLVideoElement>(null);
   const shouldPlayReelRef = useRef(false);
-  const isReelPlayingRef = useRef(false);
-  const isPlayRequestInFlightRef = useRef(false);
   const playRequestIdRef = useRef(0);
-  const playTimeoutRef = useRef<number | null>(null);
   const exhibitionScrollRef = useRef<HTMLDivElement>(null);
   const reelTransitionRef = useRef<HTMLElement>(null);
   const reelLayerRef = useRef<HTMLElement>(null);
@@ -243,130 +190,23 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
     };
   }, [phase]);
 
-  const clearPlayTimeout = () => {
-    if (playTimeoutRef.current === null) return;
-
-    window.clearTimeout(playTimeoutRef.current);
-    playTimeoutRef.current = null;
-  };
-
-  const resetPlaybackRequest = () => {
-    playRequestIdRef.current += 1;
-    shouldPlayReelRef.current = false;
-    isPlayRequestInFlightRef.current = false;
-    clearPlayTimeout();
-    isReelPlayingRef.current = false;
-    setIsReelPlaying(false);
-  };
-
-  const requestReelPlayback = () => {
-    const player = reelPlayerRef.current;
-    if (!shouldPlayReelRef.current || !isPlayerReadyRef.current || !player || isPlayRequestInFlightRef.current) return;
-
-    const requestId = playRequestIdRef.current + 1;
-    playRequestIdRef.current = requestId;
-    isPlayRequestInFlightRef.current = true;
-    clearPlayTimeout();
-
-    playTimeoutRef.current = window.setTimeout(() => {
-      if (requestId !== playRequestIdRef.current || !shouldPlayReelRef.current) return;
-      resetPlaybackRequest();
-    }, 8000);
-
-    void player.play()
-      .catch(() => {
-        if (requestId !== playRequestIdRef.current || !shouldPlayReelRef.current) return;
-        resetPlaybackRequest();
-      })
-      .finally(() => {
-        if (requestId === playRequestIdRef.current) {
-          isPlayRequestInFlightRef.current = false;
-        }
-      });
-  };
-
-  useEffect(() => {
-    let isDisposed = false;
-    let player: VimeoPlayerInstance | null = null;
-
-    const createPlayer = (Vimeo: VimeoPlayerApi) => {
-      const iframe = reelIframeRef.current;
-      if (!iframe || isDisposed || reelPlayerRef.current) return;
-
-      player = new Vimeo.Player(iframe);
-      reelPlayerRef.current = player;
-
-      player.on("playing", () => {
-        if (!shouldPlayReelRef.current) {
-          void player?.pause().catch(() => undefined);
-          return;
-        }
-
-        clearPlayTimeout();
-        isPlayRequestInFlightRef.current = false;
-        isReelPlayingRef.current = true;
-        setIsReelPlaying(true);
-        setIsReelFrameVisible(true);
-      });
-
-      player.on("pause", () => {
-        clearPlayTimeout();
-        isPlayRequestInFlightRef.current = false;
-        isReelPlayingRef.current = false;
-        setIsReelPlaying(false);
-
-        if (shouldPlayReelRef.current) {
-          shouldPlayReelRef.current = false;
-        }
-      });
-
-      player.on("bufferstart", () => undefined);
-      player.on("bufferend", () => undefined);
-      player.on("error", () => resetPlaybackRequest());
-
-      void player.ready()
-        .then(() => {
-          if (isDisposed) return;
-          isPlayerReadyRef.current = true;
-
-          if (shouldPlayReelRef.current) {
-            requestReelPlayback();
-            return;
-          }
-
-          void player?.pause().catch(() => undefined);
-        })
-        .catch(() => {
-          if (!isDisposed) resetPlaybackRequest();
-        });
-    };
-
-    void loadVimeoPlayerApi()
-      .then(createPlayer)
-      .catch(() => {
-        if (!isDisposed) resetPlaybackRequest();
-      });
-
-    return () => {
-      isDisposed = true;
-      clearPlayTimeout();
-      reelPlayerRef.current = null;
-      isPlayerReadyRef.current = false;
-      if (player) void player.destroy().catch(() => undefined);
-    };
-  }, []);
-
   const toggleReelPlayback = () => {
+    const video = reelVideoRef.current;
+    if (!video) return;
     setIsReelVisible(true);
-
-    if (isReelPlayingRef.current || shouldPlayReelRef.current) {
-      resetPlaybackRequest();
-      void reelPlayerRef.current?.pause().catch(() => undefined);
+    const requestId = ++playRequestIdRef.current;
+    if (shouldPlayReelRef.current || !video.paused) {
+      shouldPlayReelRef.current = false;
+      video.pause();
+      setIsReelPlaying(false);
       return;
     }
-
     shouldPlayReelRef.current = true;
-    requestReelPlayback();
+    void video.play().catch(() => {
+      if (requestId !== playRequestIdRef.current) return;
+      shouldPlayReelRef.current = false;
+      setIsReelPlaying(false);
+    });
   };
 
   const returnToReel = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -606,7 +446,15 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
       endingSection.style.left = `${endingStart}px`;
       endingSection.style.width = `${transition.clientWidth - endingStart}px`;
-      endingContent.style.transform = `translate3d(${Math.max(0, (endingSection.offsetWidth - viewportRect.width) / 2)}px, 0, 0)`;
+      const endingRect = endingSection.getBoundingClientRect();
+      const endingOverflow = Math.max(0, endingSection.offsetWidth - viewportRect.width);
+      const endingProgress = Math.min(
+        1,
+        Math.max(0, (viewportRect.right - endingRect.left) / (viewportRect.width + endingOverflow)),
+      );
+      const centeredOffset = endingOverflow / 2;
+      const entryOffset = viewportRect.width * landingEndingTransition.contentEntryOffsetViewportWidths;
+      endingContent.style.transform = `translate3d(${centeredOffset - entryOffset * (1 - endingProgress)}px, 0, 0)`;
 
       const wrapperTravel = Math.max(0, viewportRect.left - transitionRect.left);
       const compensationStart = Math.max(0, endingSection.offsetLeft - viewportRect.width);
@@ -901,18 +749,27 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
           <section ref={reelTransitionRef} className="relative h-full w-[194vw] shrink-0">
               <section ref={reelLayerRef} className="absolute left-0 top-0 h-full w-[100vw] overflow-hidden bg-[#EDEDED] will-change-transform">
                 <div className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#EDEDED] transition-opacity duration-300 ${isReelFrameVisible ? "opacity-100" : "opacity-0"}`}>
-                  <iframe
-                    ref={reelIframeRef}
-                    src="https://player.vimeo.com/video/1233663036?autoplay=0&loop=1&muted=1&controls=0&title=0&byline=0&portrait=0&badge=0&vimeo_logo=0"
-                    title="Landing reel"
-                    className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-[100svh] w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
+                  <video
+                    ref={reelVideoRef}
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/projects/2026.mp4`}
+                    aria-label="Landing reel"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    preload="auto"
+                    playsInline
+                    muted
+                    loop
+                    onPlaying={(event) => {
+                      if (!shouldPlayReelRef.current) { event.currentTarget.pause(); return; }
+                      setIsReelPlaying(true);
+                      setIsReelFrameVisible(true);
+                    }}
+                    onPause={() => setIsReelPlaying(false)}
+                    onError={() => { shouldPlayReelRef.current = false; setIsReelPlaying(false); }}
                   />
-                  <div className="absolute inset-0 bg-black/20" />
+                  <div className="absolute inset-0 bg-black/5" />
                 </div>
 
-                {phase !== "eras" && <div className="absolute left-1/2 top-1/2 flex min-h-28 w-full -translate-x-1/2 -translate-y-[calc(50%+8px)] items-center justify-center text-center md:min-h-36">
+                {phase !== "eras" && <div className="absolute left-1/2 top-1/2 flex min-h-28 w-full -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center md:min-h-36">
                   {phase === "greeting" && <p className="animate-landing-message text-[15px] font-medium tracking-tight md:text-[18px]">Hello, Hyuk!</p>}
                   {phase === "introduction" && (
                     <div className="animate-landing-message">
@@ -959,34 +816,33 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
               </div>
 
               <div className="absolute left-[calc(40vw-10px)] top-[calc(54svh+1.35rem)]">
-                <ExhibitionPreview preview={landingExhibition.preview2023.toyWorld} className="h-[calc(35.937svh-1.1979rem)] aspect-video" />
+                <ExhibitionPreview preview={landingExhibition.preview2023.toyWorld} className="h-[calc(38.3328svh-1.1979rem)] aspect-video" />
               </div>
             </div>
           </section>
 
-          <section className="relative h-full min-w-[92vw] shrink-0 bg-[#EDEDED] px-[6vw]">
+          <section className="relative h-full min-w-[64vw] shrink-0 bg-[#EDEDED] px-[6vw]">
             <div data-exhibit-section className="landing-exhibit-section relative h-full">
-              <div data-exhibit-motion="true" data-exhibit-motion-group="2024-copy" className="absolute left-[5vw] top-[calc(11svh+1.35rem)] w-[36vw] min-w-[22rem] max-w-[42rem]">
+              <div data-exhibit-motion="true" data-exhibit-motion-group="2024-copy" className="absolute -left-[5vw] top-[calc(11svh+1.35rem)] w-[36vw] min-w-[22rem] max-w-[42rem]">
                 <h2 className="text-[clamp(17px,1.8vw,31px)] font-normal leading-none tracking-[-0.05em]">2024</h2>
               </div>
 
-              <div data-exhibit-motion="true" data-exhibit-motion-group="2024-copy" className="absolute bottom-[calc(53.063svh-0.1521rem)] left-[5vw] w-[44vw] min-w-[22rem] max-w-none text-[14px] leading-[1.4] tracking-[-0.04em] [word-break:keep-all] [overflow-wrap:break-word]">
+              <div data-exhibit-motion="true" data-exhibit-motion-group="2024-copy" className="absolute -left-[5vw] bottom-[calc(53.063svh-0.1521rem)] w-[44vw] min-w-[22rem] max-w-none text-[14px] leading-[1.4] tracking-[-0.04em] [word-break:keep-all] [overflow-wrap:break-word]">
                 {landingExhibition.preview2024Content.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
 
-              <div className="absolute left-[5vw] top-[calc(54svh+1.35rem)]">
-                <ExhibitionPreview preview={landingExhibition.preview2024[0]} className="h-[calc(38.3328svh-1.1979rem)] aspect-video" />
+              <div className="absolute -left-[5vw] top-[calc(54svh+1.35rem)] -translate-x-[10px] w-max overflow-visible">
+                <ExhibitionPreview preview={landingExhibition.preview2024[0]} className="h-[calc(38.3328svh-1.1979rem)] w-[calc((38.3328svh-1.1979rem)*16/9)] max-w-none" />
               </div>
 
-              <p data-exhibit-motion="true" data-exhibit-motion-group="2024-right-preview" className="absolute left-[calc(45vw-10px)] top-[calc(6svh+1.35rem)] text-sm font-bold tracking-tight">{landingExhibition.preview2024Content.eyebrow}</p>
-              <div className="absolute left-[calc(45vw-10px)] top-[calc(11svh+1.35rem)]">
-                <ExhibitionPreview preview={landingExhibition.preview2024[2]} motionGroup="2024-right-preview" className="h-[calc(35.937svh-1.1979rem)] aspect-video" />
+              <div className="absolute left-[max(calc(39vw-89px),calc(-5vw+22rem-89px))] top-[calc(11svh+1.35rem)] z-10 w-max">
+                <ExhibitionPreview preview={landingExhibition.preview2024[2]} motionGroup="2024-right-preview" className="h-[calc(38.3328svh-1.1979rem)] w-[calc((38.3328svh-1.1979rem)*16/9)] max-w-none" />
               </div>
             </div>
           </section>
 
-          <section className="relative h-full min-w-[92vw] shrink-0 bg-[#EDEDED] px-[6vw]">
-            <div data-exhibit-section className="landing-exhibit-section relative h-full">
+          <section className="relative h-full min-w-[78vw] shrink-0 bg-[#EDEDED] px-[6vw]">
+            <div data-exhibit-section className="landing-exhibit-section relative z-10 h-full">
               <div className="absolute left-[15vw] top-[calc(11svh+1.35rem)]">
                 <ExhibitionPreview preview={landingExhibition.preview2025.gameboy} className="h-[calc(35.937svh-1.1979rem)] aspect-video" />
               </div>
@@ -1018,7 +874,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
                   <ExhibitionPreview preview={landingExhibition.preview2026.galaxy} className="h-[calc(38.3328svh-1.1979rem)] aspect-video" />
                 </div>
 
-                <div ref={endingLastMediaGroupRef} className="absolute left-[calc(48vw-10px)] top-[calc(11svh+1.35rem)] flex gap-[2vw]">
+                <div ref={endingLastMediaGroupRef} className="absolute left-[calc(48vw+20px)] top-[calc(11svh+1.35rem)] flex gap-[2vw]">
                   <ExhibitionPreview preview={landingExhibition.preview2026.artworks} motionGroup="2026-right-preview" className="h-[calc(81.3328svh-1.1979rem)] aspect-[4/5]" />
                   <ExhibitionPreview preview={landingExhibition.preview2026.aiVideo} motionGroup="2026-right-preview" className="h-[calc(81.3328svh-1.1979rem)] aspect-[3712/4608]" />
                 </div>

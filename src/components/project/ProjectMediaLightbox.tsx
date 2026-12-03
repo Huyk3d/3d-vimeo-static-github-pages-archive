@@ -7,6 +7,7 @@ import { projectMediaLightboxStateEvent } from "@/hooks/useInertialScroll";
 
 export type ProjectMediaItem =
   | { type: "image"; src: string; alt: string }
+  | { type: "local-video"; src: string; title: string; aspectRatio: string }
   | {
       type: "vimeo" | "youtube";
       src: string;
@@ -56,11 +57,13 @@ export function ProjectVideoThumbnail({
   title,
   className = "",
   onOpen,
+  containThumbnail = false,
 }: {
   thumbnailSrc: string;
   title: string;
   className?: string;
   onOpen: () => void;
+  containThumbnail?: boolean;
 }) {
   const cursorLabelRef = useRef<HTMLDivElement>(null);
   const [isCursorLabelVisible, setIsCursorLabelVisible] = useState(false);
@@ -99,7 +102,7 @@ export function ProjectVideoThumbnail({
           src={thumbnailSrc}
           alt={`${title} video thumbnail`}
           draggable={false}
-          className="h-full w-full object-cover transition-transform duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] group-hover:duration-[2200ms]"
+          className={`h-full w-full ${containThumbnail ? "object-contain" : "object-cover"} transition-transform duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] group-hover:duration-[2200ms]`}
         />
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[34px] leading-none">▶</span>
       </ProjectMediaButton>
@@ -132,7 +135,7 @@ export function ProjectMediaLightbox({
   onNavigate: (index: number) => void;
 }) {
   const imageElementRef = useRef<HTMLImageElement>(null);
-  const videoElementRef = useRef<HTMLDivElement>(null);
+  const videoElementRef = useRef<HTMLElement>(null);
   const activeMedia = activeIndex === null ? null : media[activeIndex];
 
   useEffect(() => {
@@ -197,9 +200,11 @@ export function ProjectMediaLightbox({
           draggable={false}
           className="block h-auto w-auto max-h-[calc(100svh-1rem)] max-w-[99vw]"
         />
+      ) : activeMedia.type === "local-video" ? (
+        <video ref={videoElementRef as React.RefObject<HTMLVideoElement>} key={activeIndex} src={activeMedia.src} className="block h-auto w-auto max-h-[calc(100svh-1rem)] max-w-[99vw]" controls autoPlay playsInline />
       ) : (
         <div
-          ref={videoElementRef}
+          ref={videoElementRef as React.RefObject<HTMLDivElement>}
           className="w-auto max-w-[99vw] overflow-hidden bg-black"
           style={{ aspectRatio: activeMedia.aspectRatio, height: `min(calc(100svh - 1rem), calc(99vw / ${videoAspectRatio}))` }}
         >
