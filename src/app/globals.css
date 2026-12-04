@@ -128,3 +128,146 @@ button { cursor: pointer; }
   .animate-greeting { display: none; }
   .animate-introduction { opacity: 1; }
 }
+
+@media (max-width: 767px) {
+  body:has(.landing-page) { overflow: auto !important; }
+  .landing-page { height: auto !important; overflow: visible !important; }
+  .landing-exhibition-scroll { height: auto !important; overflow: visible !important; }
+  .landing-exhibition-scroll > div { display: flex; flex-direction: column; height: auto; min-width: 0; width: 100%; }
+  .landing-exhibition-scroll > div > section { height: auto; width: 100%; min-width: 0; padding: 0; }
+  .landing-reel-layer { position: relative !important; width: 100% !important; height: 100svh !important; transform: none !important; }
+  .landing-introduce { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; flex-direction: column; align-items: stretch; gap: 2rem; padding: 6rem 1.5rem; }
+  .landing-introduce > img { width: 100%; max-width: 100%; height: auto; max-height: 65svh; transform: none; }
+  .landing-introduce > div { width: 100%; min-width: 0; max-width: none; }
+  .landing-exhibit-section { height: auto !important; padding: 5rem 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .landing-exhibit-section > div { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; transform: none !important; }
+  .landing-exhibit-section > div:has(h2) { order: -2; }
+  .landing-exhibit-section > div[data-exhibit-motion-group$="-copy"] { order: -1; }
+  .landing-exhibit-section a.landing-exhibit-image { width: 100% !important; height: auto !important; }
+  .landing-exhibit-section a.landing-exhibit-image img { width: 100%; height: auto; object-fit: contain; }
+  .landing-exhibit-section > div:has(> a.landing-exhibit-image + a.landing-exhibit-image) { display: flex; flex-direction: column; gap: 1.5rem; }
+  .landing-exhibit-section [data-exhibit-motion] { opacity: 1 !important; transform: none !important; }
+  .landing-exhibit-section [data-exhibit-motion].mobile-exhibit-pending { opacity: 0 !important; transform: translateY(16px) !important; transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+  .landing-exhibit-section [data-exhibit-motion].mobile-exhibit-shown { opacity: 1 !important; transform: none !important; }
+  .landing-ending-transition, .landing-ending-year, .landing-ending { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; height: auto !important; transform: none !important; }
+  .landing-ending-year { padding: 0 !important; }
+  .landing-ending { min-height: 100svh; padding: 6rem 1.5rem max(4rem, env(safe-area-inset-bottom)); }
+  .landing-ending > div { transform: none !important; }
+  .landing-page header nav[aria-label="Archive eras"] { transform: none; font-size: 13px; gap: 0; }
+  .landing-page header nav a { min-height: 2rem; }
+  .vdas-gallery,
+  .vdas-project-page {
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    margin-top: 0 !important;
+  }
+
+  .vdas-gallery-scroll,
+  .vdas-project-scroll {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .vdas-gallery-scroll > div,
+  .vdas-project-scroll > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    gap: 1.25rem !important;
+    padding: 1.5rem !important;
+  }
+
+  .vdas-gallery-scroll > div > section,
+  .vdas-project-scroll > div > section {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    transform: none !important;
+    margin: 0 0 1rem !important;
+  }
+
+  .vdas-gallery-scroll > div > a,
+  .vdas-gallery-scroll > div > div,
+  .vdas-project-scroll > div > div {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  .vdas-project-scroll > div > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.25rem !important;
+  }
+
+  .vdas-gallery-scroll > div > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.25rem !important;
+  }
+
+  .vdas-gallery-scroll a.group,
+  .vdas-gallery-scroll div.group {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+  }
+
+  .vdas-gallery-scroll a.group > div {
+    display: block;
+    height: auto;
+  }
+
+  .vdas-gallery-scroll a.group img {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    object-fit: contain !important;
+    transform: none !important;
+  }
+
+  .vdas-project-scroll button.group {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  .vdas-project-scroll button.group img,
+  .vdas-project-scroll button.group video {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    transform: none !important;
+  }
+
+  .about-page, .contact-page {
+    height: auto !important;
+    min-height: 100svh;
+    overflow: visible !important;
+    padding-top: 5rem;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+
+  body > header nav { max-width: 100%; flex-wrap: wrap; row-gap: 0.35rem; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto !important; }
+  .group:hover img, .group:hover video { transform: none !important; }
+}

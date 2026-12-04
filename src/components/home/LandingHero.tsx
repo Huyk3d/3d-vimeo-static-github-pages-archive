@@ -211,6 +211,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
   const returnToReel = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    if (window.matchMedia("(max-width: 767px)").matches) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     const scrollContainer = exhibitionScrollRef.current;
     if (!scrollContainer) return;
 
@@ -220,6 +221,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
   const returnToEnding = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    if (window.matchMedia("(max-width: 767px)").matches) { endingSectionRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
     const scrollContainer = exhibitionScrollRef.current;
     const endingSection = endingSectionRef.current;
     if (!scrollContainer || !endingSection) return;
@@ -320,6 +322,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
     };
 
     const handleWheel = (event: WheelEvent) => {
+      if (window.matchMedia("(max-width: 767px)").matches) return;
       event.preventDefault();
       if (phase !== "eras") return;
 
@@ -388,6 +391,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
     const updateReelPosition = () => {
       animationFrame = null;
+      if (window.matchMedia("(max-width: 767px)").matches) { reelLayer.style.transform = ""; return; }
 
       const viewportRect = scrollContainer.getBoundingClientRect();
       const transitionRect = transition.getBoundingClientRect();
@@ -432,6 +436,13 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
     const updateEndingTransition = () => {
       animationFrame = null;
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        yearLayer.style.transform = "";
+        endingSection.style.left = "";
+        endingSection.style.width = "";
+        endingContent.style.transform = "";
+        return;
+      }
 
       const viewportRect = scrollContainer.getBoundingClientRect();
       const transitionRect = transition.getBoundingClientRect();
@@ -493,6 +504,31 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
     const scrollContainer = exhibitionScrollRef.current;
     if (!scrollContainer) return;
 
+    const viewport = window.matchMedia("(max-width: 767px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const targets = Array.from(scrollContainer.querySelectorAll<HTMLElement>("[data-exhibit-motion]"));
+    let observer: IntersectionObserver | null = null;
+    const configure = () => {
+      observer?.disconnect();
+      targets.forEach((target) => target.classList.remove("mobile-exhibit-pending", "mobile-exhibit-shown"));
+      if (!viewport.matches || reduced.matches || !("IntersectionObserver" in window)) return;
+      observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add("mobile-exhibit-shown"); observer?.unobserve(entry.target); }
+      }), { threshold: 0.05 });
+      targets.forEach((target) => { target.classList.add("mobile-exhibit-pending"); observer?.observe(target); });
+    };
+    configure();
+    viewport.addEventListener("change", configure);
+    reduced.addEventListener("change", configure);
+    return () => { observer?.disconnect(); viewport.removeEventListener("change", configure); reduced.removeEventListener("change", configure); targets.forEach((target) => target.classList.remove("mobile-exhibit-pending", "mobile-exhibit-shown")); };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "eras") return;
+
+    const scrollContainer = exhibitionScrollRef.current;
+    if (!scrollContainer) return;
+
     const sections = Array.from(scrollContainer.querySelectorAll<HTMLElement>("[data-exhibit-section]"));
     const targets = Array.from(scrollContainer.querySelectorAll<HTMLElement>("[data-exhibit-motion]"));
     if (sections.length === 0 || targets.length === 0) return;
@@ -532,6 +568,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
     };
 
     const updateMotion = () => {
+      if (window.matchMedia("(max-width: 767px)").matches) { animationFrame = null; return; }
       animationFrame = null;
 
       const viewportRect = scrollContainer.getBoundingClientRect();
@@ -746,8 +783,8 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
       </header>
       <div ref={exhibitionScrollRef} className="landing-exhibition-scroll h-full overflow-x-auto overflow-y-hidden">
         <div className="flex h-full min-w-max">
-          <section ref={reelTransitionRef} className="relative h-full w-[194vw] shrink-0">
-              <section ref={reelLayerRef} className="absolute left-0 top-0 h-full w-[100vw] overflow-hidden bg-[#EDEDED] will-change-transform">
+          <section ref={reelTransitionRef} className="landing-reel-transition relative h-full w-[194vw] shrink-0">
+              <section ref={reelLayerRef} className="landing-reel-layer absolute left-0 top-0 h-full w-[100vw] overflow-hidden bg-[#EDEDED] will-change-transform">
                 <div className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#EDEDED] transition-opacity duration-300 ${isReelFrameVisible ? "opacity-100" : "opacity-0"}`}>
                   <video
                     ref={reelVideoRef}
@@ -791,12 +828,12 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
                 </button>
               </section>
 
-            <section className="absolute left-[100vw] top-0 z-10 flex h-full w-[94vw] items-center gap-[10vw] bg-[#EDEDED] px-[10vw]">
+            <section className="landing-introduce absolute left-[100vw] top-0 z-10 flex h-full w-[94vw] items-center gap-[10vw] bg-[#EDEDED] px-[10vw]">
               <img src={landingExhibition.introduceImage.src} alt={landingExhibition.introduceImage.alt} className="block h-[calc(100svh-10rem)] w-auto max-w-[42vw] translate-x-[110px] object-contain" />
-              <div className="w-[32vw] min-w-[24rem] max-w-[34rem] text-left text-[15px] leading-[1.55] tracking-[-0.025em] [word-break:keep-all] [overflow-wrap:break-word]">
+              <div className="w-[36vw] min-w-[24rem] max-w-[40rem] text-left text-[15px] leading-[1.55] tracking-[-0.025em] [word-break:keep-all] [overflow-wrap:break-word]">
                 <p>이 사이트에 방문 하신 것을 진심으로 환영합니다!</p>
-                <p className="mt-6">단순한 포트폴리오 사이트처럼 작업물을 단순히 나열하지 않고 제가 이 분야를 작업하면서 보낸 시간의 흐름으로 성장 과정을 기록합니다.</p>
-                <p className="mt-10">전체적인 방향은 전시(Gallery)와 회고록(Archive)의 중간 지점으로 기획해 제작했으며 방문자분들은 “이 사람이 어떤 과정을 거쳐 성장해왔는지”를 자연스럽게 봐주시면 감사하겠습니다.</p>
+                <p className="mt-6">단순한 포트폴리오 사이트처럼 작업물을 단순히 나열하지 않고<br />제가 이 분야를 작업하면서 보낸 시간의 흐름으로 성장 과정을 기록합니다.</p>
+                <p className="mt-10">전체적인 방향은 전시(Gallery)와 회고록(Archive)의 중간 지점으로<br />기획해 제작했으며 방문자분들은 “이 사람이 어떤 과정을 거쳐 성장해왔는지”를 자연스럽게 봐주시면 감사하겠습니다.</p>
               </div>
             </section>
           </section>
@@ -860,8 +897,8 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
             </div>
           </section>
 
-          <section ref={endingTransitionRef} className="relative h-full w-[236vw] shrink-0 bg-[#EDEDED]">
-            <section ref={endingYearLayerRef} className="absolute left-0 top-0 h-full w-[136vw] bg-[#EDEDED] px-[6vw] will-change-transform">
+          <section ref={endingTransitionRef} className="landing-ending-transition relative h-full w-[236vw] shrink-0 bg-[#EDEDED]">
+            <section ref={endingYearLayerRef} className="landing-ending-year absolute left-0 top-0 h-full w-[136vw] bg-[#EDEDED] px-[6vw] will-change-transform">
               <div data-exhibit-section data-exhibit-year="2026" className="landing-exhibit-section relative h-full">
                 <div data-exhibit-motion="true" className="absolute left-[15vw] top-[calc(11svh+1.35rem)] w-[44vw] min-w-[22rem] max-w-none">
                   <h2 className="text-[clamp(17px,1.8vw,31px)] font-normal leading-none tracking-[-0.05em]">2026</h2>
@@ -876,12 +913,12 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
 
                 <div ref={endingLastMediaGroupRef} className="absolute left-[calc(48vw+20px)] top-[calc(11svh+1.35rem)] flex gap-[2vw]">
                   <ExhibitionPreview preview={landingExhibition.preview2026.artworks} motionGroup="2026-right-preview" className="h-[calc(81.3328svh-1.1979rem)] aspect-[4/5]" />
-                  <ExhibitionPreview preview={landingExhibition.preview2026.aiVideo} motionGroup="2026-right-preview" className="h-[calc(81.3328svh-1.1979rem)] aspect-[3712/4608]" />
+                  <ExhibitionPreview preview={landingExhibition.preview2026.metaHuman} motionGroup="2026-right-preview" className="h-[calc(81.3328svh-1.1979rem)] aspect-[4/5]" />
                 </div>
               </div>
             </section>
 
-            <section ref={endingSectionRef} className="absolute left-[124vw] top-0 z-10 flex h-full w-[112vw] items-center justify-center bg-[#111111] px-[10vw] text-center text-[#F2F2F2]">
+            <section ref={endingSectionRef} className="landing-ending absolute left-[124vw] top-0 z-10 flex h-full w-[112vw] items-center justify-center bg-[#111111] px-[10vw] text-center text-[#F2F2F2]">
               <div ref={endingContentRef} className="space-y-9 text-[15px] leading-[1.45]">
                 <div>
                   <p className="text-[16px] font-bold">Insta</p>

@@ -13,21 +13,21 @@ export const landingExhibition = {
   },
   preview2023: {
     imac: {
-      href: "/era/2023",
+      href: "/era/when-student-01/project/student-06",
       src: `${imageBasePath}/Student/iMac.png`,
       alt: "iMac (2023)",
     },
     toyWorld: {
-      href: "/era/2023",
+      href: "/era/when-student-01/project/student-05",
       src: `${imageBasePath}/Student/Toy World.png`,
       alt: "WELCOME TO TOY WORLD",
     },
   },
   preview2024: [
-    { href: "/era/2024", src: `${imageBasePath}/Student/3-2_젤다/Zelda Thum.png`, alt: "The Legend of Zelda Movie Opening" },
-    { href: "/era/2024", src: `${imageBasePath}/Student/3-1 HELLO/HELLO THUM.png`, alt: "HELLO!" },
-    { href: "/era/2024", src: `${imageBasePath}/Student/캐디/2.png`, alt: "Character Design" },
-    { href: "/era/2024", src: `${imageBasePath}/Student/Apple.png`, alt: "Apple Brand Artwork" },
+    { href: "/era/when-student-01/project/student-04", src: `${imageBasePath}/Student/3-2_젤다/Zelda Thum.png`, alt: "The Legend of Zelda Movie Opening" },
+    { href: "/era/when-student-01/project/student-03", src: `${imageBasePath}/Student/3-1 HELLO/HELLO THUM.png`, alt: "HELLO!" },
+    { href: "/era/when-student-01/project/student-12", src: `${imageBasePath}/Student/캐디/2.png`, alt: "Character Design" },
+    { href: "/era/when-student-01/project/student-14", src: `${imageBasePath}/Student/Apple.png`, alt: "Apple Brand Artwork" },
   ] satisfies readonly LandingExhibitionPreview[],
   preview2024Content: {
     title: "대학교 3학년",
@@ -42,29 +42,29 @@ export const landingExhibition = {
   },
   preview2025: {
     gameboy: {
-      href: "/era/2025",
+      href: "/era/when-student-01/project/student-01",
       src: `${imageBasePath}/Student/01-Grad/GameBoy Classic_졸업작_01.png`,
       alt: "GAMEBOY CLASSIC",
     },
     angel: {
-      href: "/era/2025",
+      href: "/era/when-student-01/project/student-16",
       src: `${imageBasePath}/2025/천사와 악마/천사와악마_03.png`,
       alt: "천사와 악마",
     },
   },
   preview2026: {
     artworks: {
-      href: "/era/2026",
+      href: "/era/vdas-02/project/vdas-02-01",
       src: `${imageBasePath}/Vdas-02/Muzigae Artworks/무지개맨션.png`,
       alt: "Muzigae Masion Artworks",
     },
-    aiVideo: {
-      href: "/era/2026",
-      src: `${imageBasePath}/Vdas-02/Muzigae Masion AI Video/권혁의_AI Img_3.png`,
-      alt: "Muzigae Masion AI Video",
+    metaHuman: {
+      href: "/era/vdas-02/project/metahuman-sandiego-padres",
+      src: `${imageBasePath}/2026/Meta Human/C조_권혁의_메타휴먼_1.png`,
+      alt: "MetaHuman_Sandiego Padres",
     },
     galaxy: {
-      href: "/era/2026",
+      href: "/era/vdas-02/project/vdas-02-03",
       src: `${imageBasePath}/Vdas-02/Galaxy S26 Ultra/Galaxy_11.png`,
       alt: "Galaxy S26 Ultra",
     },

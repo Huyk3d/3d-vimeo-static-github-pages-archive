@@ -149,6 +149,13 @@ export function ProjectMediaLightbox({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeIndex, onClose]);
 
+  useEffect(() => {
+    if (activeIndex === null || !window.matchMedia("(max-width: 767px)").matches) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [activeIndex]);
+
   if (!activeMedia || typeof document === "undefined") return null;
 
   const videoAspectParts = activeMedia.type === "image" ? [] : activeMedia.aspectRatio.split("/").map(Number);
@@ -187,11 +194,15 @@ export function ProjectMediaLightbox({
       <button
         type="button"
         aria-label="Close media"
-        className="fixed right-6 top-[2px] text-[38px] font-normal leading-none text-neutral-400 transition-colors hover:text-white"
+        className="fixed right-6 top-[2px] z-10 flex min-h-11 min-w-11 items-center justify-center text-[38px] font-normal leading-none text-neutral-400 transition-colors hover:text-white max-md:right-[max(0.5rem,env(safe-area-inset-right))] max-md:top-[max(0.5rem,env(safe-area-inset-top))]"
         onClick={onClose}
       >
         ×
       </button>
+      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-0 right-0 z-10 flex justify-center gap-8 md:hidden">
+        <button type="button" aria-label="Previous media" onClick={() => navigate(-1)} className="min-h-11 min-w-11 text-2xl text-white">‹</button>
+        <button type="button" aria-label="Next media" onClick={() => navigate(1)} className="min-h-11 min-w-11 text-2xl text-white">›</button>
+      </div>
       {activeMedia.type === "image" ? (
         <img
           ref={imageElementRef}

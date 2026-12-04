@@ -104,6 +104,7 @@ export function useInertialScroll<T extends HTMLElement>(
     };
 
     const handleWheel = (event: WheelEvent) => {
+      if (window.matchMedia("(max-width: 767px)").matches) return;
       event.preventDefault();
 
       const rawDelta = axis === "x"
