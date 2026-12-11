@@ -12,10 +12,11 @@ export type YearProject = {
 
 export type YearGalleryItem =
   | { type: "card"; project: YearProject }
+  | { type: "image"; src: string; alt: string; aspectClassName: string }
   | { type: "stack"; projects: readonly [YearProject, YearProject] };
 
 export type YearEra = {
-  slug: "2023" | "2024" | "2025" | "2026";
+  slug: "2023" | "2024" | "2025" | "2026" | "2027";
   title: string;
   description: readonly string[];
   descriptionUsesLineBreaks?: boolean;
@@ -25,6 +26,7 @@ export type YearEra = {
 const imageBasePath = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/projects`;
 
 const projects = {
+  pizza: { legacyEraSlug: "vdas-02", projectSlug: "mcp-project-pizza-hut", title: "MCP Project - Pizza hut", thumbnail: `${imageBasePath}/2026/Pizza Hut/제목 없음.png`, cardSize: "large", aspectClassName: "aspect-video" },
   metahuman: { legacyEraSlug: "vdas-02", projectSlug: "metahuman-sandiego-padres", title: "MetaHuman_Sandiego Padres", thumbnail: `${imageBasePath}/2026/Meta Human/C조_권혁의_메타휴먼_1.png`, cardSize: "large", aspectClassName: "aspect-[4/5]" },
   first3d: { legacyEraSlug: "when-student-01", projectSlug: "first-3d", title: "나의 첫 3D", thumbnail: `${imageBasePath}/Student/첫 쓸디/1.jpg`, cardSize: "large", aspectClassName: "aspect-square" },
   blender: { legacyEraSlug: "when-student-01", projectSlug: "blender", title: "Blender Training", thumbnail: `${imageBasePath}/Student/Blender/LP_02.png`, cardSize: "small" },
@@ -94,12 +96,13 @@ export const yearEras: readonly YearEra[] = [
     title: "2026",
     description: ["취준생 시절 연도입니다. 일부 개인작을 진행했으며", "VDAS Intensive19th와 VDAS Motion Designer 86th", "과정을 밟았습니다."],
     descriptionUsesLineBreaks: true,
-    items: [card("sfc"), card("vdas0101"), card("ace98"), stack("vdas0102", "vdas0207"), card("baseball"), card("vdas0201"), card("vdas0202"), card("vdas0203"), card("vdas0204"), stack("vdas0205", "vdas0206"), card("metahuman")],
+    items: [card("sfc"), card("vdas0101"), { type: "image", src: `${imageBasePath}/2026/banana_완.png`, alt: "banana_완", aspectClassName: "aspect-square" }, card("ace98"), stack("vdas0102", "vdas0207"), card("baseball"), card("vdas0201"), card("vdas0202"), card("vdas0203"), card("vdas0204"), stack("vdas0205", "vdas0206"), card("metahuman"), card("pizza")],
   },
+  { slug: "2027", title: "2027", description: ["Coming soon"], items: [] },
 ];
 
 export const yearProjects: readonly YearProject[] = yearEras
-  .flatMap((year) => year.items.flatMap((item) => item.type === "card" ? [item.project] : item.projects))
+  .flatMap((year) => year.items.flatMap((item) => item.type === "card" ? [item.project] : item.type === "stack" ? item.projects : []))
   .filter((project) => !project.isPlaceholder);
 
 export const yearProjectByLegacyPath: Record<string, YearProject> = Object.fromEntries(
@@ -116,7 +119,7 @@ export function getYearProject(eraSlug: string, projectSlug: string) {
 
 export function getYearEraForProject(eraSlug: string, projectSlug: string) {
   return yearEras.find((year) => year.items.some((item) => {
-    const projects = item.type === "card" ? [item.project] : item.projects;
+    const projects = item.type === "card" ? [item.project] : item.type === "stack" ? item.projects : [];
     return projects.some((project) => project.legacyEraSlug === eraSlug && project.projectSlug === projectSlug);
   }));
 }

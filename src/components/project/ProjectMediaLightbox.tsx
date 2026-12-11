@@ -54,12 +54,14 @@ export function ProjectMediaButton({
 
 export function ProjectVideoThumbnail({
   thumbnailSrc,
+  fallbackThumbnailSrc,
   title,
   className = "",
   onOpen,
   containThumbnail = false,
 }: {
   thumbnailSrc: string;
+  fallbackThumbnailSrc?: string;
   title: string;
   className?: string;
   onOpen: () => void;
@@ -98,12 +100,17 @@ export function ProjectVideoThumbnail({
         onPointerMove={moveCursorLabel}
         onPointerLeave={() => setIsCursorLabelVisible(false)}
       >
-        <img
+        {thumbnailSrc && <img
           src={thumbnailSrc}
+          onError={(event) => {
+            if (fallbackThumbnailSrc && event.currentTarget.src !== fallbackThumbnailSrc) {
+              event.currentTarget.src = fallbackThumbnailSrc;
+            }
+          }}
           alt={`${title} video thumbnail`}
           draggable={false}
           className={`h-full w-full ${containThumbnail ? "object-contain" : "object-cover"} transition-transform duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] group-hover:duration-[2200ms]`}
-        />
+        />}
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[34px] leading-none">▶</span>
       </ProjectMediaButton>
       <div
@@ -128,11 +135,13 @@ export function ProjectMediaLightbox({
   activeIndex,
   onClose,
   onNavigate,
+  dismissSingleImageOnBackdrop = false,
 }: {
   media: readonly ProjectMediaItem[];
   activeIndex: number | null;
   onClose: () => void;
   onNavigate: (index: number) => void;
+  dismissSingleImageOnBackdrop?: boolean;
 }) {
   const imageElementRef = useRef<HTMLImageElement>(null);
   const videoElementRef = useRef<HTMLElement>(null);
@@ -184,6 +193,8 @@ export function ProjectMediaLightbox({
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;
 
+        if (dismissSingleImageOnBackdrop && media.length === 1 && activeMedia.type === "image") { onClose(); return; }
+
         const bounds = (activeMedia.type === "image" ? imageElementRef.current : videoElementRef.current)?.getBoundingClientRect();
         if (!bounds || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
         if (event.clientX < bounds.left) navigate(-1);
@@ -199,10 +210,10 @@ export function ProjectMediaLightbox({
       >
         ×
       </button>
-      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-0 right-0 z-10 flex justify-center gap-8 md:hidden">
+      {!(dismissSingleImageOnBackdrop && media.length === 1 && activeMedia.type === "image") && <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-0 right-0 z-10 flex justify-center gap-8 md:hidden">
         <button type="button" aria-label="Previous media" onClick={() => navigate(-1)} className="min-h-11 min-w-11 text-2xl text-white">‹</button>
         <button type="button" aria-label="Next media" onClick={() => navigate(1)} className="min-h-11 min-w-11 text-2xl text-white">›</button>
-      </div>
+      </div>}
       {activeMedia.type === "image" ? (
         <img
           ref={imageElementRef}
@@ -234,7 +245,7 @@ export function ProjectMediaLightbox({
   );
 }
 
-export function useProjectMediaLightbox(media: readonly ProjectMediaItem[]) {
+export function useProjectMediaLightbox(media: readonly ProjectMediaItem[], options?: { dismissSingleImageOnBackdrop?: boolean }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const openMedia = (index: number) => {
@@ -258,6 +269,7 @@ export function useProjectMediaLightbox(media: readonly ProjectMediaItem[]) {
         activeIndex={activeIndex}
         onClose={() => setActiveIndex(null)}
         onNavigate={setActiveIndex}
+        dismissSingleImageOnBackdrop={options?.dismissSingleImageOnBackdrop}
       />
     ),
   };

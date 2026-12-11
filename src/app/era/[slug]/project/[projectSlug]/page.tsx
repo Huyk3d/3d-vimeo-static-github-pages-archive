@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { addedProjects } from "@/data/addedProjects";
 import { AddedProjectIntro } from "@/components/project/AddedProjectIntro";
+import { PizzaHutProjectIntro } from "@/components/project/PizzaHutProjectIntro";
 import { Vdas02ProjectIntro } from "@/components/project/Vdas02ProjectIntro";
 import { Vdas02Project02Intro } from "@/components/project/Vdas02Project02Intro";
 import { Vdas02Project03Intro } from "@/components/project/Vdas02Project03Intro";
@@ -67,6 +68,7 @@ export function generateStaticParams() {
 
 export default function ProjectPage({ params }: { params: { slug: string; projectSlug: string } }) {
   const addedKey = `${params.slug}/${params.projectSlug}`;
+  if (addedKey === "vdas-02/mcp-project-pizza-hut") return <PizzaHutProjectIntro />;
   if (addedProjects[addedKey]) return <AddedProjectIntro projectKey={addedKey} />;
   if (params.slug === "when-student-02" && params.projectSlug === "vdas-01-01") {
     redirect("/era/vdas-01/project/vdas-01-01");

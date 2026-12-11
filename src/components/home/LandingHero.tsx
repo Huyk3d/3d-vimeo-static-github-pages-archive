@@ -932,6 +932,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
                   <p className="text-[16px] font-bold">Email</p>
                   <a href="mailto:kwonhy5300@naver.com" className="mt-2 inline-block font-normal transition-opacity hover:opacity-60">kwonhy5300@naver.com</a>
                 </div>
+                <p className="pt-6 text-[11px] text-neutral-400">Last update : {process.env.NEXT_PUBLIC_LAST_UPDATE}</p>
               </div>
             </section>
           </section>

@@ -37,6 +37,7 @@ const eraNavigation = {
   "2024": { label: "2024", href: "/era/2024" },
   "2025": { label: "2025", href: "/era/2025" },
   "2026": { label: "2026", href: "/era/2026" },
+  "2027": { label: "2027", href: "/era/2027" },
 } as const;
 
 const hierarchyGuardKey = "__huykHierarchyGuard";

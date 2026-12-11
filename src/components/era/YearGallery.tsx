@@ -5,10 +5,11 @@ import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { YearEra, YearProject } from "@/data/yearEras";
 import { useInertialScroll } from "@/hooks/useInertialScroll";
+import { useProjectMediaLightbox } from "@/components/project/ProjectMediaLightbox";
 
 function ProjectCard({ project }: { project: YearProject }) {
   return (
-    <div className="relative flex size-full items-center justify-center overflow-hidden bg-black text-sm text-white">
+    <div className={`relative flex size-full items-center justify-center overflow-hidden bg-black text-sm text-white ${project.thumbnail ? "" : "min-h-[14rem]"}`}>
       {project.thumbnail && <img
         src={project.thumbnail}
         alt={project.title}
@@ -27,6 +28,8 @@ export function YearGallery({ year }: { year: YearEra }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const cursorLabelRef = useRef<HTMLDivElement>(null);
   const [cursorLabel, setCursorLabel] = useState({ title: "", visible: false });
+  const imageCard = year.items.find((item) => item.type === "image");
+  const { openMedia, lightbox } = useProjectMediaLightbox(imageCard ? [{ type: "image", src: imageCard.src, alt: imageCard.alt }] : [], { dismissSingleImageOnBackdrop: true });
 
   const moveCursorLabel = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -73,6 +76,13 @@ export function YearGallery({ year }: { year: YearEra }) {
             </section>
             {year.items.map((item, itemIndex) => {
               const startOffsetClass = itemIndex === 0 ? thumbnailStartOffsetClass : "";
+
+              if (item.type === "image") {
+                return <button key={item.src} type="button" aria-label={`${item.alt} 이미지 보기`} onClick={() => openMedia(0)} onPointerEnter={(event) => showCursorLabel(item.alt, event)} onPointerMove={moveCursorLabel} onPointerLeave={hideCursorLabel} className={`group relative ${fullHeight} ${item.aspectClassName} shrink-0 self-start overflow-hidden border-0 bg-transparent p-0 max-md:h-auto max-md:w-full ${startOffsetClass}`}>
+                  <img src={item.src} alt={item.alt} className="block size-full object-contain transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015] group-hover:duration-[1900ms] max-md:h-auto max-md:w-full" />
+                  <span className="absolute bottom-5 left-5 z-10 text-xs text-white md:bottom-6 md:left-6">Nano Banana</span>
+                </button>;
+              }
 
               if (item.type === "stack") {
                 return (
@@ -131,6 +141,7 @@ export function YearGallery({ year }: { year: YearEra }) {
       >
         {cursorLabel.title}
       </div>
+      {lightbox}
     </>
   );
 }

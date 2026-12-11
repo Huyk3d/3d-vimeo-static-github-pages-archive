@@ -3,6 +3,15 @@ const root = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/projects`;
 type AddedProject = { title: string; folder: string; thumbnail: string; description: string[]; images: string[]; vimeo?: string };
 
 export const addedProjects: Record<string, AddedProject> = {
+  "vdas-02/mcp-project-pizza-hut": { title: "MCP Project - Pizza hut", folder: "2026/Pizza Hut", thumbnail: "제목 없음.png", images: [
+    ...[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `86th-A조-권혁의-MCP-ppt_${n}.png`),
+    "차 시트 사이즈 줄인거.png", "캐릭터 시트 합친거.png", "피자헛 크라프트 박스 모형 4면도.png",
+    "dreamina-2026-12-03-2417-Create a photorealistic, distant aerial.jpeg",
+    "dreamina-2026-12-04-4043-Create a single photorealistic close-up.jpeg",
+    "dreamina-2026-12-04-4571-Create a photorealistic bust-shot image.jpeg",
+    "dreamina-2026-12-04-5081-Create a single photorealistic image of.jpeg",
+    "dreamina-2026-12-04-9999-Create a photorealistic close-up image o.jpeg",
+  ], description: ["언리얼과 Codex의 MCP 연동 및 AI를 활용해 만든 피자헛 광고 영상입니다.", "돌고래유괴단이 유머러스하게 재해석한 피자헛 광고에서 영감을 받았으며, 저 또한 개그 포인트에 큰 비중을 두었습니다."] },
   "vdas-02/metahuman-sandiego-padres": { title: "MetaHuman_Sandiego Padres", folder: "2026/Meta Human", thumbnail: "C조_권혁의_메타휴먼_4.png", vimeo: "1252421109", images: ["C조_권혁의_메타휴먼_1.png", "C조_권혁의_메타휴먼_2.png", "C조_권혁의_메타휴먼_3.png", "C조_권혁의_메타휴먼_4.png", "캐릭터시트.png", "캐릭터시트_2.png", "01_메인.png", "02_두번째로 밝은거.png", "03.0075.png", "Untitled.png"], description: ["콘셉트를 기획한 후, 언리얼의 MetaHuman으로 가상의 인물을 제작해 포스터를 만드는 프로젝트입니다.", "샌디에고 파드리스가 가상의 레트로 콘셉트 유니폼 출시 화보를 촬영한다는 설정으로, 페르난데스라는 이름의 가상 라틴계 선수를 만들었습니다. 페르소나와 세부 설정을 구체화해 디자인에 반영했습니다."] },
   "vdas-02/sfc": { title: "SFC", folder: "2026/sfc", thumbnail: "3.png", vimeo: "1252385735", images: ["1.png", "2.png", "3.png"], description: ["브이다스 인텐시브 과정을 시작하기 전, 개인 프로젝트로 아트웍 4장을 만드는 작업을 시작했고 첫 아트웍에 에셋이 필요한 상황이었습니다. 하지만 에셋을 구하지 못했고, 블렌더 하드서피스 모델링도 다시 공부해 볼 겸 직접 만들자는 생각으로 모델링을 시작했습니다. 이후 짧은 영상까지 이어서 재미있게 만들었습니다."] },
   "vdas-02/ace98": { title: "ACE98", folder: "2026/Ace 98", thumbnail: "Keyboard_ACE98.mp4_20260402_195941.089.png", vimeo: "1252383776", images: ["195737.611", "195759.245", "195823.298", "195840.452", "195908.876", "195925.773", "195941.089", "195952.771"].map((n) => `Keyboard_ACE98.mp4_20260402_${n}.png`), description: ["브이다스 인텐시브에 들어가기 전, 살짝 여유가 있었습니다. Again, GameBoy라는 개인 프로젝트를 끝내고 좀 쉬려고 했으나, 몸이 너무 근질근질해 이틀 만에 뚝딱 만들었던 영상입니다. 기획 없이 충동적으로 낙서하듯 제작해 아쉬운 부분이 많았지만, 가벼운 스낵처럼 만들었던 프로젝트입니다."] },
