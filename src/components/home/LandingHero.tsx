@@ -5,6 +5,7 @@ import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { landingExhibition, type LandingExhibitionPreview } from "@/data/landingExhibition";
 import { yearEras } from "@/data/yearEras";
 import { D2CodingFontSource } from "@/components/layout/Header";
+import { ProfileQuiz } from "./ProfileQuiz";
 
 type LandingPhase = "blank" | "greeting" | "introduction" | "eras";
 
@@ -84,6 +85,10 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
   const [isReelVisible, setIsReelVisible] = useState(false);
   const [isReelPlaying, setIsReelPlaying] = useState(false);
   const [isReelFrameVisible, setIsReelFrameVisible] = useState(false);
+  const [isProfileQuizOpen, setIsProfileQuizOpen] = useState(false);
+  const profileTouchRef = useRef<{ x: number; y: number; time: number; scrollY: number } | null>(null);
+  const lastProfileTapRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const lastProfileTouchRef = useRef(0);
   const introTimers = useRef<number[]>([]);
   const reelVideoRef = useRef<HTMLVideoElement>(null);
   const shouldPlayReelRef = useRef(false);
@@ -98,6 +103,34 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
   const endingContentRef = useRef<HTMLDivElement>(null);
   const resetHorizontalInertiaRef = useRef<(() => void) | null>(null);
 
+  useEffect(() => {
+    let frame = 0;
+    const restoreFromWiki = () => {
+      if (sessionStorage.getItem("huyk:profile-wiki-return") !== "introduce") return;
+      setIsProfileQuizOpen(false);
+      setPhase("eras");
+      setIsPlayButtonVisible(true);
+      setIsLandingStateResolved(true);
+      frame = requestAnimationFrame(() => {
+        sessionStorage.removeItem("huyk:profile-wiki-return");
+        const introduce = document.querySelector<HTMLElement>(".landing-introduce");
+        const scrollContainer = exhibitionScrollRef.current;
+        if (!introduce || !scrollContainer) return;
+        if (window.matchMedia("(max-width: 767px)").matches) window.scrollTo({ top: introduce.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+        else scrollContainer.scrollLeft = introduce.offsetLeft;
+        resetHorizontalInertiaRef.current?.();
+      });
+    };
+    window.addEventListener("pageshow", restoreFromWiki);
+    restoreFromWiki();
+    return () => { window.removeEventListener("pageshow", restoreFromWiki); cancelAnimationFrame(frame); };
+  }, []);
+
+  const openProfileQuiz = () => {
+    resetHorizontalInertiaRef.current?.();
+    setIsProfileQuizOpen(true);
+  };
+
   const clearIntroTimers = () => {
     introTimers.current.forEach((timer) => window.clearTimeout(timer));
     introTimers.current = [];
@@ -107,6 +140,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
 
+    if (window.sessionStorage.getItem("huyk:profile-wiki-return") === "introduce") return;
     window.scrollTo(0, 0);
     const resetScrollFrame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
 
@@ -829,7 +863,16 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
               </section>
 
             <section className="landing-introduce absolute left-[100vw] top-0 z-10 flex h-full w-[94vw] items-center gap-[10vw] bg-[#EDEDED] px-[10vw]">
-              <img src={landingExhibition.introduceImage.src} alt={landingExhibition.introduceImage.alt} className="block h-[calc(100svh-10rem)] w-auto max-w-[42vw] translate-x-[110px] object-contain" />
+              <img src={landingExhibition.introduceImage.src} alt={landingExhibition.introduceImage.alt} draggable={false} onDoubleClick={() => { if (Date.now() - lastProfileTouchRef.current > 700) openProfileQuiz(); }} onPointerDown={(event) => { if (event.pointerType === "touch" && event.isPrimary) profileTouchRef.current = { x: event.clientX, y: event.clientY, time: Date.now(), scrollY: window.scrollY }; }} onPointerCancel={() => { profileTouchRef.current = null; lastProfileTapRef.current = null; }} onPointerUp={(event) => {
+                if (event.pointerType !== "touch") return;
+                lastProfileTouchRef.current = Date.now();
+                const start = profileTouchRef.current;
+                profileTouchRef.current = null;
+                if (!start || Date.now() - start.time > 350 || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10 || Math.abs(window.scrollY - start.scrollY) > 5) { lastProfileTapRef.current = null; return; }
+                const previous = lastProfileTapRef.current;
+                if (previous && Date.now() - previous.time <= 350 && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 24) { lastProfileTapRef.current = null; openProfileQuiz(); }
+                else lastProfileTapRef.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+              }} className="block h-[calc(100svh-10rem)] w-auto max-w-[42vw] translate-x-[110px] object-contain" />
               <div className="w-[36vw] min-w-[24rem] max-w-[40rem] text-left text-[15px] leading-[1.55] tracking-[-0.025em] [word-break:keep-all] [overflow-wrap:break-word]">
                 <p>이 사이트에 방문 하신 것을 진심으로 환영합니다!</p>
                 <p className="mt-6">단순한 포트폴리오 사이트처럼 작업물을 단순히 나열하지 않고<br />제가 이 분야를 작업하면서 보낸 시간의 흐름으로 성장 과정을 기록합니다.</p>
@@ -938,6 +981,7 @@ export function LandingHero({ eras }: { eras: readonly { slug: string; title: st
           </section>
         </div>
       </div>
+      {isProfileQuizOpen && <ProfileQuiz onClose={() => setIsProfileQuizOpen(false)} />}
       <style jsx global>{`
         .landing-page .landing-era-label {
           display: inline-block;
