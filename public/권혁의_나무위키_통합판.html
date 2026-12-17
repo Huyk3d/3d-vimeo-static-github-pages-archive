@@ -31,6 +31,7 @@ function track(){let n=0;heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<
 function menu(v){rail.classList.toggle('visible',v);$('#menu').setAttribute('aria-expanded',v)}
 $('#menu').onclick=()=>menu(!rail.classList.contains('visible'));
 function go(key){const t=id(key);if(!t)return;const sec=t.closest('section');if(sec)set(sec.querySelector('.fold'),true);if(t.closest('details'))t.closest('details').open=true;t.scrollIntoView();track()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const key=decodeURIComponent(a.hash.slice(1));if(!id(key))return;e.preventDefault();history.replaceState(history.state,'',a.hash);go(key)});
 
 $('#jump-top').onclick=()=>window.scrollTo(0,0);
 $('#jump-bottom').onclick=()=>window.scrollTo(0,document.documentElement.scrollHeight);
